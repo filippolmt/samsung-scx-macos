@@ -107,9 +107,9 @@ else
   echo "Glass, ${RES} dpi ($MODE). Scanning..."
   scanimage -d "$DEV" --resolution "$RES" --mode "$MODE" --source Flatbed \
     --format=jpeg -o "$TMP/s.jpg" || {
-      echo "Scan failed."
-      exit 1
-    }
+    echo "Scan failed."
+    exit 1
+  }
   img2pdf --output "$OUT" --pagesize A4 "$TMP/s.jpg" 2>/dev/null \
     || sips -s format pdf "$TMP/s.jpg" --out "$OUT" >/dev/null
   finish
