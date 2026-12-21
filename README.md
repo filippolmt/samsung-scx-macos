@@ -39,8 +39,9 @@ Find the address in your router's DHCP lease list, or on the printer itself unde
 Menu › Network › Network Configuration, which prints a page with it.
 
 SANE has no such variable: its copy of the address lives in
-`/opt/homebrew/etc/sane.d/xerox_mfp.conf`, on the `tcp <address>` line, and that file
-has to be edited by hand (see [Scanning](#scanning)). So a changed address means two
+`/opt/homebrew/etc/sane.d/xerox_mfp.conf`, on the `tcp <address>` line. `scx-scan` does
+not need that line, since it hands SANE a temporary config built from `SCX_IP` on every
+run, but `scx-diagnose` and a plain `scanimage` read it. So a changed address means two
 edits, `SCX_IP` and that line.
 
 `192.168.1.50` is the placeholder used throughout this README — substitute your own.

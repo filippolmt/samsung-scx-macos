@@ -25,9 +25,9 @@ bin/scx-diagnose
 `bin/scx-diagnose` needs macOS (CUPS, BSD `ping`, `open`) and the printer on the LAN —
 say so rather than reporting an untested change as verified. `bin/scx-scan` also needs
 macOS (`open`, `sips`), but the scan itself only needs LAN reachability: on Linux,
-`scanimage` from `sane-utils` works once `/etc/sane.d/xerox_mfp.conf` has
-`tcp <printer-ip>`. Probe ports 9100/9400 with `bash -c '</dev/tcp/<printer-ip>/9400'`
-before declaring the printer unreachable.
+`bin/scx-scan -a -q -o <dir>` works with `sane-utils` and `img2pdf` installed, because
+the script builds its own SANE config from `SCX_IP`. Probe ports 9100/9400 with
+`bash -c '</dev/tcp/<printer-ip>/9400'` before declaring the printer unreachable.
 
 CI (`.github/workflows/check.yml`) runs shellcheck and shfmt on `bin/` and fails on any
 private IPv4 address other than the `192.168.1.50` placeholder.
@@ -50,8 +50,10 @@ Italian.
   Documentation uses the placeholder `192.168.1.50` or `<printer-ip>`. Never commit a real
   LAN address, MAC address, router brand or hostname — not in prose, not in example output.
 - **SANE keeps its own copy of the address** in `/opt/homebrew/etc/sane.d/xerox_mfp.conf`
-  (line `tcp <printer-ip>`), outside the repo. That file is not version-controlled and a
-  `sane-backends` reinstall wipes it — check it first when the scanner "disappears".
+  (line `tcp <printer-ip>`), outside the repo: `xerox_mfp` opens only devices listed there.
+  `bin/scx-scan` sidesteps it by pointing `SANE_CONFIG_DIR` at a temp config built from
+  `SCX_IP`; `bin/scx-diagnose` and plain `scanimage` still read the Homebrew file, which a
+  `sane-backends` reinstall wipes — check it first when the scanner "disappears".
 - **Symlinks in `/opt/homebrew/bin` may be stale.** The scripts were renamed
   (`comandi/scansiona` → `bin/scx-scan`, `comandi/diagnostica` → `bin/scx-diagnose`) and
   earlier links may still point at `~/Desktop/Stampante-Samsung/comandi/` or at the old
