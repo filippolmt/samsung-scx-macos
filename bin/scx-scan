@@ -87,15 +87,21 @@ if [ "$SOURCE" = ADF ]; then
   echo "Feeder, ${RES} dpi ($MODE). Scanning..."
   scanimage -d "$DEV" --resolution "$RES" --mode "$MODE" --source ADF \
     --format=jpeg --batch="$TMP/page_%03d.jpg" 2>&1 \
-    | grep -E '^Scanning page|out of documents|^scanimage: .*failed' \
-    | sed 's/^Scanning page/  page/; s/.*out of documents.*/  end of stack/'
+    | tee "$TMP/scan.log" \
+    | grep --line-buffered -E '^Scanning page|out of documents|^scanimage: .*failed' \
+    | sed -u 's/^Scanning page/  page/; s/.*out of documents.*/  end of stack/'
 
   shopt -s nullglob
   pages=("$TMP"/page_*.jpg)
   if [ ${#pages[@]} -eq 0 ]; then
     echo
-    echo "No page scanned: the feeder is empty."
-    echo "Load the sheets in the top tray, face UP, and try again."
+    # Only "out of documents" means an empty tray; anything else is a real failure.
+    if grep -q 'out of documents' "$TMP/scan.log"; then
+      echo "No page scanned: the feeder is empty."
+      echo "Load the sheets in the top tray, face UP, and try again."
+    else
+      echo "Scan failed."
+    fi
     exit 1
   fi
 
@@ -107,9 +113,9 @@ else
   echo "Glass, ${RES} dpi ($MODE). Scanning..."
   scanimage -d "$DEV" --resolution "$RES" --mode "$MODE" --source Flatbed \
     --format=jpeg -o "$TMP/s.jpg" || {
-    echo "Scan failed."
-    exit 1
-  }
+      echo "Scan failed."
+      exit 1
+    }
   img2pdf --output "$OUT" --pagesize A4 "$TMP/s.jpg" 2>/dev/null \
     || sips -s format pdf "$TMP/s.jpg" --out "$OUT" >/dev/null
   finish
