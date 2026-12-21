@@ -72,6 +72,11 @@ OUT="$DEST/scan-$STAMP.pdf"
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 
+# xerox_mfp opens only devices listed in its config, so hand SANE one built from $SCX_IP.
+echo xerox_mfp >"$TMP/dll.conf"
+echo "tcp $IP" >"$TMP/xerox_mfp.conf"
+export SANE_CONFIG_DIR="$TMP"
+
 finish() {
   echo "Saved: $OUT"
   [ "$OPEN_PDF" = 1 ] && open "$OUT"
@@ -82,7 +87,7 @@ if [ "$SOURCE" = ADF ]; then
   echo "Feeder, ${RES} dpi ($MODE). Scanning..."
   scanimage -d "$DEV" --resolution "$RES" --mode "$MODE" --source ADF \
     --format=jpeg --batch="$TMP/page_%03d.jpg" 2>&1 \
-    | grep -E '^Scanning page|out of documents' \
+    | grep -E '^Scanning page|out of documents|^scanimage: .*failed' \
     | sed 's/^Scanning page/  page/; s/.*out of documents.*/  end of stack/'
 
   shopt -s nullglob
