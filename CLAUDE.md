@@ -25,8 +25,10 @@ bin/scx-diagnose
 `bin/scx-diagnose` needs macOS (CUPS, BSD `ping`, `open`) and the printer on the LAN —
 say so rather than reporting an untested change as verified. `bin/scx-scan` also needs
 macOS (`open`, `sips`), but the scan itself only needs LAN reachability: on Linux,
-`bin/scx-scan -a -q -o <dir>` works with `sane-utils` and `img2pdf` installed, because
-the script builds its own SANE config from `SCX_IP`. Probe ports 9100/9400 with
+`bin/scx-scan -a -q -o <dir>` works after `sudo apt-get install sane-utils img2pdf`,
+because the script builds its own SANE config from `SCX_IP`. In a container `~/Desktop`
+does not exist: pass an `-o` inside the workspace, which `scan-*.pdf` in `.gitignore`
+keeps out of commits. Probe ports 9100/9400 with
 `bash -c '</dev/tcp/<printer-ip>/9400'` before declaring the printer unreachable.
 
 CI (`.github/workflows/check.yml`) runs shellcheck and shfmt on `bin/` and fails on any
@@ -84,7 +86,7 @@ A major macOS upgrade can wipe CUPS queues.
 
 ## Shell style
 
-- `#!/bin/bash`, 2-space indent, `then`/`do` on the same line.
+- `#!/bin/bash`.
 - Configuration as uppercase constants at the top of the file.
 - `getopts` for arguments, usage text in a `cat <<'EOF'` heredoc.
 - Temp dirs via `TMP=$(mktemp -d)` with `trap 'rm -rf "$TMP"' EXIT`.
@@ -95,11 +97,7 @@ A major macOS upgrade can wipe CUPS queues.
   `# shellcheck disable` directive. That word splitting is intentional — it splits
   `"9100 print"` into port and label. Do not quote it.
 - A `PostToolUse` hook runs `shfmt -i 2 -ci -bn -w` then `shellcheck` on any file edited
-  under `bin/`. Both scripts are currently clean under both tools; keep them that way.
+  under `bin/`. CI pins shfmt to the same version (`SHFMT_VERSION` in
+  `.github/workflows/check.yml`): bump both together, since versions disagree on indentation.
 
-## Runtime dependencies
-
-Declared only in the README's Installation section: `brew install sane-backends img2pdf`.
-`scanimage` comes with `sane-backends`. The rest are macOS built-ins: `lpadmin`,
-`lpstat`, `lpoptions`, `cupsenable`, `cancel`, `sips`, `open`, `nc`, `/sbin/ping`,
-`readlink`, `dirname`.
+Runtime dependencies are declared only in the README's Installation section.
