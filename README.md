@@ -300,6 +300,8 @@ No page scanned: the feeder is empty.
 Load the sheets in the top tray, face UP, and try again.
 ```
 
+Any other run that produces no page ends with `Scan failed.`, under SANE's own error line.
+
 **The ADF is simplex only.** This model has no duplex feeder: the SANE backend only
 exposes `Flatbed|ADF|Auto`, with no duplex scanning option. A double-sided document
 needs two passes — all the fronts first, then flip the stack and do the backs — and you
